@@ -3,5 +3,6 @@
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/ipch
-private/
+private/*
+!private/secrets.example.h
 .vscode/settings.json
