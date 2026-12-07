@@ -61,7 +61,7 @@ _If this project has any value for you, please consider [buying me a 🍺](https
 Click  ![end m5](doc/images/defaultenv.png) and select **env:M5StickC** on the top. The status bar should display ![end m5](doc/images/m5envv.png)
 For **M5StickCPlus** select **env:M5StickCPlus**
 
-3. Copy `private/secrets.example.h` to `private/secrets.h`, then enter your Wi-Fi and MQTT settings in `private/secrets.h`. The secrets file is git-ignored; keep it that way.
+3. Copy `private/secrets.example.h` to `private/secrets.h`, then enter your Wi-Fi and MQTT settings in `private/secrets.h`. The example file is tracked by Git; `private/secrets.h` is ignored and should never be committed.
     - select your heat-pump definition in `src/setup.h`
     - select your RX TX GPIO pins connected to the X10A port. *The ESP32 has 3 serial ports. The first one, Serial0 is reserved for ESP<-USB->PC communication and ESP Altherma uses the Serial0 for logging (as any other project would do). So if you open the serial monitor on your PC, you'll see some debug from ESPAltherma. ESP32 can map any GPIO to the serial ports. Do NOT use the main Serial0 GPIOs RX0/TX0.*
 

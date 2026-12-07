@@ -3,7 +3,7 @@
 .vscode/c_cpp_properties.json
 .vscode/launch.json
 .vscode/ipch
-# Keep private files out of Git, except the credential template.
+# Ignore untracked private files, except the credential template.
 private/*
 !private/secrets.example.h
 .vscode/settings.json
