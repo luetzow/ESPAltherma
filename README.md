@@ -47,7 +47,8 @@ _If this project has any value for you, please consider [buying me a 🍺](https
 
 ## Software
 
-- Platformio
+- PlatformIO
+- An MQTT broker reachable by the ESP32
 
 *That's all!*
 
@@ -57,17 +58,15 @@ _If this project has any value for you, please consider [buying me a 🍺](https
 
 1. Download the repository folder and open it in PlatformIO. 
 
-2. Optional - If you are using an **M5StickC** (or M5Stack), select the corresponding environment from the status bar:
-Click  ![end m5](doc/images/defaultenv.png) and select **env:M5StickC** on the top. The status bar should display ![end m5](doc/images/m5envv.png)
-For **M5StickCPlus** select **env:M5StickCPlus**
+2. Select the PlatformIO environment for your board. The default is `esp32`; for an M5StickC or M5StickCPlus, select `m5stickc` or `m5stickcplus` respectively from the status bar.
 
 3. Copy `private/secrets.example.h` to `private/secrets.h`, then enter your Wi-Fi and MQTT settings in `private/secrets.h`. The example file is tracked by Git; `private/secrets.h` is ignored and should never be committed.
     - select your heat-pump definition in `src/setup.h`
     - select your RX TX GPIO pins connected to the X10A port. *The ESP32 has 3 serial ports. The first one, Serial0 is reserved for ESP<-USB->PC communication and ESP Altherma uses the Serial0 for logging (as any other project would do). So if you open the serial monitor on your PC, you'll see some debug from ESPAltherma. ESP32 can map any GPIO to the serial ports. Do NOT use the main Serial0 GPIOs RX0/TX0.*
 
-      Try to stick to the RX2/TX2 of your board (probably GPIO16/GPIO17). **For M5StickC or M5StickCPlus, 26 and 36 will automatically be used if you selected the corresponding environment**.
+      Try to stick to the RX2/TX2 of your board (usually GPIO16/GPIO17). **For M5StickC or M5StickCPlus, the corresponding environment selects GPIO36 for RX and GPIO26 for TX.**
 
-    - uncomment the `#include` line corresponding to your heat pump. E.g.
+    - select exactly one `#include` line corresponding to your heat pump, and comment out the currently selected definition. For example:
   
     ```c++
     ...
@@ -77,9 +76,9 @@ For **M5StickCPlus** select **env:M5StickCPlus**
     ...
     ```
 
-    *If you're not sure which one to take, choose the closest or Default.h. The only thing that could happen is that you would have missing values, null values or wrong label names.*
+    *If you are unsure which definition matches your heat pump, consult the model information and definition files. A mismatched definition can report missing, incorrect, or misleading values.*
 
-    **NEW!** *You can now select locale version of the value definition. French, German and Spanish are supported.*
+    *You can also select a localized version of the value definition. French, German and Spanish are supported for the definitions listed in `src/setup.h`.*
     Add the Language in the path. Eg for German:
 
     ```c++
@@ -109,11 +108,13 @@ For **M5StickCPlus** select **env:M5StickCPlus**
     
     A wiki page is available [here](https://github.com/raomin/ESPAltherma/wiki/Information-about-Values) where everyone can comment on the values and their definition.
 
-5. You're ready to go! Connect your ESP32 and click -> Upload! Or run on the command line:
+5. Connect your ESP32 and use PlatformIO's **Upload** action. Alternatively, upload the default `esp32` environment from the command line:
 
     ```bash
-    $ pio run --environment <your environment> --target upload
-    ````
+    pio run --environment esp32 --target upload
+    ```
+
+    Replace `esp32` with your selected environment if needed. The `m5stickc` environment currently sets `upload_port = ESPAltherma.local` for over-the-air uploads. For a USB upload, comment out that setting in `platformio.ini` or specify the serial port, for example `--upload-port COM3` on Windows.
 
 ## Step 2: Connecting to the Heat pump
 
@@ -145,7 +146,7 @@ Some heat pumps (ROTEX) have an X10A port which connects differently:
 Some users reported that the 5V from their ROTEX was not enough to power their ESP32. In this case, use an USB charger to power the ESP32. The 5V from the X10A is then not needed. Whatever you do, **make sure you keep a wire connecting the GND of the ESP32 to the GND pin of the X10A (even if you power your ESP32 with a USB charger)!!**
 
 
-5. Cross check twice the connections and turn on your heat pump. Two new entities AlthermaSensor and AlthermaSwitch should appear in Home Assistant. AlthermaSensor holds the values as attributes.
+5. Double-check the connections and turn on your heat pump. If Home Assistant is connected to the same MQTT broker with MQTT discovery enabled, the Altherma sensor and switch should appear. The sensor holds the values as attributes.
 
 You can also monitor values and debug messages on your MQTT server:
 
@@ -174,7 +175,7 @@ Other users installations are described [in this issue](/../../issues/17).
 On a Rotex this would connect to J16 Pin 1 and 2. Note: RT needs to be switched ON in the heatpump Connection menu. Heating will be ON if pins are connected, else no heating, so connect to the NC (normally closed) of the relay. 
 
 ## Step 4 (optional) - Smart grid features
-ESPaltherma can also integrate with SG-Ready options of your heat pump. To do so, uncomment and configure `PIN_SG1` and `PIN_SG2` in `src/setup.c` and send one of the allowed values (0..3) to MQTT channel `espaltherma/sg/set`. Current SG mode will be available in `espaltherma/sg/state`.  
+ESPaltherma can also integrate with SG-Ready options of your heat pump. To do so, uncomment and configure `PIN_SG1` and `PIN_SG2` in `src/setup.h` and send one of the allowed values (0..3) to MQTT channel `espaltherma/sg/set`. Current SG mode will be available in `espaltherma/sg/state`.  
 
 Of course, you will need to use 2 more relays to open/close SG1 and SG2 contacts of your heat pump.  
 
@@ -207,7 +208,7 @@ Note: Smart Grid needs to be switched ON in the heatpump configuration menu, oth
 
 ## Specific issues
 
-- If, when using an M5StickC (or M5Stack), the ESP32 is unresponsive, upload fails etc. Make sure that you change the ![default env on pio](doc/images/defaultenv.png) environment to ![end m5](doc/images/m5envv.png) on the status bar. Otherwise the default serial port in setup.h conflicts with the PSRAM of M5.
+- If an M5StickC or M5StickCPlus is unresponsive or upload fails, check that the matching PlatformIO environment and upload port are selected.
 
 ## Generic issues
 
@@ -225,7 +226,7 @@ In practice, I had no problem connecting an ESP32 without level shifters. I also
 
 Some users reported that a ROTEX did not have a stable 5v that could be used to power the ESP32. If so, you would need to rely on an external 5V power supply (eg a regular USB charger) to power the ESP32.
 
-If you are using an M5StickC you can select the PlatformIO env:m5stickc (or env_m5stickcplus for that version), then ESPAltherna will also report on the voltage and consumption of the M5StickC in the reported values.
+If you are using an M5StickC, select the PlatformIO `m5stickc` environment to report its voltage and consumption in the values.
 
 # Integrating with Home Assitant
 
@@ -325,7 +326,7 @@ If you want to configure your heat pump using an arduino, you can interact with 
 
 ## Where can I get more info on the protocol used?
 
-It took quite some time to reverse engineering the protocol. If you're interested, I documented my findings [here](doc/Daikin%20I%20Protocol.md).
+It took quite some time to reverse engineer the protocol. If you're interested, I documented my findings [here](doc/Daikin%20I%20protocol.md).
 
 ## Is it safe? Can I break my machine?
 
@@ -358,7 +359,7 @@ No, ESPAltherma supports only Altherma protocol. Other (AC only) units also have
 Yes! ESPAltherma source code is upgraded often. Your ESPAltherma can be updated Over-The-Air without having to unplug it from the heat pump:
 
 1. Download the updated code from the repository (or pull new changes) and report your configuration.
-2. Open platformio.ini and uncomment the following line on your specific environment:
+2. Open `platformio.ini` and enable the following line for your selected environment (it is already enabled for `m5stickc`):
 
 ```ini
 upload_port = ESPAltherma.local
